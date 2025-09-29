@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Vendas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <h1>Vendas na Internet</h1>
+    <h3>Cadastro</h3>
+
+    <form id="cadastro-form" action="https://www.google.com/" method="post" novalidate>
+        <div>
+            <label for="name">Nome:</label>
+            <input type="text" id="name" name="name" required>
+            <span class="error-message"></span>
+        </div>
+        <div>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+            <span class="error-message"></span>
+        </div>
+        <div>
+            <label for="senha">Senha:</label>
+            <input type="password" id="senha" name="senha" required>
+            <span class="error-message"></span>
+        </div>
+        <div>
+            <label for="data">Data de Nascimento:</label>
+            <input type="date" id="data" name="data" required>
+            <span class="error-message"></span>
+        </div>
+        <div>
+            <label for="profile-pic">Foto de Perfil (Opcional):</label>
+            <input type="file" id="profile-pic" name="profile-pic" accept="image/*">
+            <img id="image-preview" class="image-preview-hidden" alt="Pré-visualização da imagem">
+        </div>
+        <div class="form-buttons">
+            <input type="submit" value="Enviar">
+            <input type="reset" value="Apagar">
+        </div>
+    </form>
+
+    <script src="validation.js" defer></script>
+</body>
+
+</html>
+
+/* styles.css */
+/* Estilo geral e centralização do conteúdo */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f0f2f5;
+    color: #333;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Estilo dos títulos */
+h1, h3 {
+    color: #1d2129;
+    text-align: center;
+}
+
+h1 {
+    font-size: 2.5em;
+    margin-bottom: 0;
+}
+
+h3 {
+    font-weight: 400;
+    margin-top: 5px;
+    margin-bottom: 20px;
+}
+
+/* Estilo do container do formulário */
+form {
+    background: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    max-width: 450px;
+    width: 100%;
+}
+
+/* Espaçamento dos campos do formulário */
+form div {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #606770;
+}
+
+/* Estilo dos campos de entrada */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dddfe2;
+    border-radius: 6px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+input:focus {
+    outline: none;
+    border-color: #00000000;
+}
+
+/* Estilo dos botões */
+.form-buttons {
+    display: flex;
+    gap: 10px; /* Espaço entre os botões */
+    margin-top: 20px;
+}
+
+input[type="submit"],
+input[type="reset"] {
+    flex-grow: 1; /* Faz os botões ocuparem o espaço disponível */
+    background-color: #1877f2; /* Azul */
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+input[type="submit"]:hover {
+    background-color: #166fe5;
+}
+
+input[type="reset"] {
+    background-color: #6c757d;
+}
+
+input[type="reset"]:hover {
+    background-color: #5a6268;
+}
+
+/* Estilo da pré-visualização da imagem */
+#image-preview {
+    margin-top: 10px;
+    max-width: 150px;
+    max-height: 150px;
+    border: 1px solid #fafafb;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.image-preview-hidden {
+    display: none;
+}
+
+/* Estilo para campos inválidos (do JavaScript) */
+.invalid {
+    border-color: #ca1e2f !important; /* Vermelho */
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 0.875em;
+    margin-top: 5px;
+    display: block;
+    min-height: 1em; /* Evita que o layout "pule" */
+
+    document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('cadastro-form');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('senha');
+    const dateInput = document.getElementById('data');
+    const profilePicInput = document.getElementById('profile-pic');
+    const imagePreview = document.getElementById('image-preview');
+
+    form.addEventListener('submit', (event) => {
+        // Impede o envio do formulário para podermos validar
+        event.preventDefault();
+
+        // Limpa erros anteriores
+        clearErrors();
+
+        let isValid = true;
+
+        // Validação do Nome
+        if (nameInput.value.trim() === '') {
+            showError(nameInput, 'O campo Nome é obrigatório.');
+            isValid = false;
+        }
+
+        // Validação do Email
+        if (emailInput.value.trim() === '') {
+            showError(emailInput, 'O campo Email é obrigatório.');
+            isValid = false;
+        } else if (!isValidEmail(emailInput.value)) {
+            showError(emailInput, 'Por favor, insira um email válido.');
+            isValid = false;
+        }
+
+        // Validação da Senha
+        const password = passwordInput.value;
+        if (!isValidPassword(password)) {
+            const errorMessage = 'A senha deve ter no mínimo 8 caracteres, incluindo ao menos uma letra maiúscula, uma minúscula, um número e um símbolo.';
+            showError(passwordInput, errorMessage);
+            isValid = false;
+        }
+
+        // Validação da Data
+        if (dateInput.value === '') {
+            showError(dateInput, 'O campo Data de Nascimento é obrigatório.');
+            isValid = false;
+        }
+
+        // Se tudo estiver válido, envia o formulário
+        if (isValid) {
+            form.submit();
+        }
+    });
+
+    // Adiciona um listener para o evento 'reset' do formulário para limpar os erros
+    form.addEventListener('reset', () => {
+        clearErrors();
+    });
+
+    // Adiciona um listener para o input de arquivo para mostrar a pré-visualização da imagem
+    profilePicInput.addEventListener('change', () => {
+        const file = profilePicInput.files[0];
+        if (file) {
+            const reader = new FileReader();
+
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                imagePreview.classList.remove('image-preview-hidden');
+            };
+
+            reader.readAsDataURL(file);
+        }
+    });
+
+    function showError(input, message) {
+        const errorSpan = input.nextElementSibling;
+        errorSpan.textContent = message;
+        input.classList.add('invalid');
+    }
+
+    function clearErrors() {
+        const errorMessages = document.querySelectorAll('.error-message');
+        errorMessages.forEach(span => span.textContent = '');
+        const invalidInputs = document.querySelectorAll('.invalid');
+        invalidInputs.forEach(input => input.classList.remove('invalid'));
+        // Esconde a pré-visualização da imagem ao limpar
+        imagePreview.src = '';
+        imagePreview.classList.add('image-preview-hidden');
+    }
+
+    function isValidEmail(email) {
+        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return regex.test(email);
+    }
+
+    function isValidPassword(password) {
+        const minLength = 8;
+        const hasUpperCase = /[A-Z]/.test(password);
+        const hasLowerCase = /[a-z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+        const hasSymbol = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+        return password.length >= minLength && hasUpperCase && hasLowerCase && hasNumber && hasSymbol;
+    }
+});
+
+}
